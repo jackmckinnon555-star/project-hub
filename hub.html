@@ -1,0 +1,739 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Project Hub · Mission Control</title>
+<style>
+  :root {
+    --bg: #0A0F1E;
+    --surface: #111A2E;
+    --surface-2: #182440;
+    --border: #26334F;
+    --text: #E8EDF6;
+    --dim: #9AA7BF;
+    --gold: #C7A35A;
+    --gold-bright: #E3C57E;
+    --gold-ink: #1A1508;
+    --green: #4ADE80;
+    --amber: #FBBF24;
+    --red: #F87171;
+    --focus: #FFD98A;
+    --radius: 10px;
+    --maxw: 1180px;
+    --mono: ui-monospace, 'Cascadia Mono', Consolas, monospace;
+  }
+  * { box-sizing: border-box; }
+  html { -webkit-text-size-adjust: 100%; }
+  body {
+    margin: 0;
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'Inter', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+    font-size: 16px;
+    line-height: 1.6;
+    -webkit-font-smoothing: antialiased;
+  }
+  a { color: var(--gold-bright); }
+  .wrap { max-width: var(--maxw); margin: 0 auto; padding: 0 24px; position: relative; z-index: 1; }
+
+  #starfield { position: fixed; inset: 0; z-index: 0; pointer-events: none; }
+
+  /* ── Deck header ── */
+  header.deck { padding: 44px 0 10px; }
+  .deck-top { display: flex; align-items: flex-start; justify-content: space-between; gap: 16px; flex-wrap: wrap; }
+  .eyebrow {
+    font-family: var(--mono); font-size: 12px; letter-spacing: 0.22em; text-transform: uppercase;
+    color: var(--gold); margin: 0 0 10px;
+  }
+  h1 {
+    font-size: clamp(36px, 5.5vw, 56px); line-height: 1.02; letter-spacing: -0.01em;
+    margin: 0 0 6px; font-weight: 650;
+  }
+  .lead { font-size: 16px; color: var(--dim); margin: 0; max-width: 62ch; }
+  .deck-controls { display: flex; gap: 10px; padding-top: 34px; }
+  .ctl-btn {
+    font: inherit; font-size: 14px; cursor: pointer; color: var(--text);
+    background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius);
+    padding: 9px 14px; display: inline-flex; align-items: center; gap: 7px;
+    transition: border-color .15s, background .15s;
+  }
+  .ctl-btn:hover { border-color: var(--gold); background: var(--surface-2); }
+  .ctl-btn[aria-pressed="true"] { color: var(--dim); }
+
+  /* ── Stats strip ── */
+  .stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 14px; padding: 22px 0 26px; }
+  .stat {
+    background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius);
+    padding: 14px 18px;
+  }
+  .stat b {
+    display: block; font-family: var(--mono); font-size: 30px; font-weight: 600;
+    color: var(--gold-bright); line-height: 1.1; font-variant-numeric: tabular-nums;
+  }
+  .stat span { font-family: var(--mono); font-size: 11px; letter-spacing: .14em; text-transform: uppercase; color: var(--dim); }
+  .stat.hot b { color: var(--amber); }
+
+  /* ── Missing banner ── */
+  .banner {
+    display: flex; align-items: center; gap: 10px; margin: 0 0 14px;
+    background: rgba(251,191,36,.08); border: 1px solid rgba(251,191,36,.4); border-radius: var(--radius);
+    padding: 10px 16px; color: var(--amber); font-size: 14px;
+  }
+  .banner button { margin-left: auto; background: none; border: none; color: var(--amber); font-size: 16px; cursor: pointer; }
+
+  /* ── Controls bar ── */
+  .controls {
+    position: sticky; top: 0; z-index: 5;
+    background: linear-gradient(var(--bg) 82%, transparent);
+    padding: 14px 0 18px;
+  }
+  .controls-inner { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
+  #search {
+    flex: 1 1 260px; min-width: 200px;
+    font: inherit; font-size: 15px; padding: 11px 14px;
+    border: 1px solid var(--border); border-radius: var(--radius);
+    background: var(--surface); color: var(--text);
+  }
+  #search::placeholder { color: #5d6a83; }
+  .chips { display: flex; flex-wrap: wrap; gap: 7px; }
+  .chip-filter {
+    font-family: var(--mono); font-size: 11.5px; letter-spacing: .04em; cursor: pointer;
+    padding: 7px 12px; border-radius: 999px;
+    border: 1px solid var(--border); background: var(--surface); color: var(--dim);
+  }
+  .chip-filter:hover { border-color: var(--gold); color: var(--text); }
+  .chip-filter[aria-pressed="true"] { background: var(--gold); color: var(--gold-ink); border-color: var(--gold); }
+  .count { font-family: var(--mono); font-size: 12px; color: var(--dim); margin-left: auto; }
+
+  /* ── Sectors ── */
+  section.cat { padding: 30px 0 4px; }
+  .cat-head { display: flex; align-items: baseline; gap: 14px; margin: 0 0 18px; }
+  h2 {
+    font-family: var(--mono); font-size: 14px; letter-spacing: .2em; text-transform: uppercase;
+    margin: 0; font-weight: 600; color: var(--gold);
+  }
+  h2 .sector-word { color: var(--dim); font-weight: 400; }
+  .cat-rule { flex: 1; height: 1px; background: linear-gradient(90deg, var(--border), transparent); }
+  .cat-count { font-family: var(--mono); font-size: 12px; color: var(--dim); }
+
+  /* ── Launch-pad cards ── */
+  .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(330px, 1fr)); gap: 16px; }
+  .card {
+    position: relative;
+    background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius);
+    padding: 20px 20px 18px; display: flex; flex-direction: column; gap: 11px;
+    transition: transform .14s ease, border-color .14s ease, box-shadow .14s ease;
+  }
+  .card:hover { transform: translateY(-2px); border-color: #3A4B72; box-shadow: 0 10px 34px rgba(0,0,0,.45); }
+  .card.running { border-color: rgba(74,222,128,.45); box-shadow: 0 0 22px rgba(74,222,128,.10); }
+  .card.building { border-color: rgba(251,191,36,.45); }
+
+  .pad-light {
+    position: absolute; top: 20px; right: 18px; width: 10px; height: 10px; border-radius: 50%;
+    background: #33405e;
+  }
+  .card.running .pad-light { background: var(--green); box-shadow: 0 0 10px var(--green); animation: pulse 1.6s ease-in-out infinite; }
+  .card.building .pad-light { background: var(--amber); box-shadow: 0 0 10px var(--amber); animation: pulse 1.1s ease-in-out infinite; }
+  @keyframes pulse { 50% { opacity: .45; } }
+
+  .card-name { font-size: 19px; font-weight: 620; margin: 0; line-height: 1.2; padding-right: 22px; }
+  .card-desc { font-size: 14px; color: var(--dim); margin: 0; }
+  .meta { display: flex; flex-wrap: wrap; gap: 6px; }
+  .tag {
+    font-family: var(--mono); font-size: 11px; letter-spacing: .02em;
+    padding: 3px 8px; border-radius: 6px;
+    background: var(--surface-2); color: var(--dim); white-space: nowrap;
+  }
+  .tag.port { color: var(--gold-bright); }
+  .tag.branch { background: rgba(74,222,128,.12); color: var(--green); }
+  .tag.branch.detached { background: rgba(251,191,36,.12); color: var(--amber); }
+  .tag.new { background: var(--amber); color: var(--gold-ink); font-weight: 700; }
+  .tag.warn { background: rgba(251,191,36,.12); color: var(--amber); }
+  .tag.ok { background: rgba(74,222,128,.12); color: var(--green); }
+  .tag.live { background: rgba(199,163,90,.15); color: var(--gold-bright); }
+
+  .actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: auto; padding-top: 4px; }
+  button.act, a.act {
+    font: inherit; font-size: 13.5px; cursor: pointer; text-decoration: none;
+    padding: 9px 14px; border-radius: 8px; border: 1px solid var(--border);
+    background: transparent; color: var(--text); transition: border-color .12s, background .12s;
+    display: inline-flex; align-items: center; gap: 6px;
+  }
+  button.act:hover, a.act:hover { border-color: var(--gold); background: var(--surface-2); }
+  button.act.primary, a.act.primary {
+    background: var(--gold); color: var(--gold-ink); border-color: var(--gold);
+    font-weight: 700; letter-spacing: .03em;
+  }
+  button.act.primary:hover, a.act.primary:hover { background: var(--gold-bright); border-color: var(--gold-bright); }
+  button.act:disabled { opacity: .5; cursor: not-allowed; }
+  button.act.stop { border-color: rgba(248,113,113,.5); color: var(--red); }
+  button.act.stop:hover { background: rgba(248,113,113,.1); border-color: var(--red); }
+  .act.small { font-size: 12.5px; padding: 6px 10px; }
+
+  /* Running controls */
+  .runctl { display: flex; flex-wrap: wrap; gap: 8px; }
+  .runctl:empty { display: none; }
+  .runwrap {
+    display: inline-flex; align-items: center; gap: 8px; padding: 4px 4px 4px 2px;
+    border: 1px solid rgba(74,222,128,.35); border-radius: 8px; background: rgba(74,222,128,.06);
+  }
+  .tag.run { background: transparent; color: var(--green); text-decoration: none; font-weight: 600; }
+
+  /* ── Telemetry modal ── */
+  .modal { position: fixed; inset: 0; background: rgba(4,8,18,.72); display: flex; align-items: center; justify-content: center; z-index: 50; backdrop-filter: blur(2px); }
+  .modal[hidden] { display: none; }
+  .modal-box {
+    background: var(--surface); width: min(920px, 93vw); max-height: 84vh;
+    border-radius: var(--radius); border: 1px solid var(--border);
+    display: flex; flex-direction: column; overflow: hidden; box-shadow: 0 24px 80px rgba(0,0,0,.6);
+  }
+  .modal-head { display: flex; justify-content: space-between; align-items: center; gap: 12px; padding: 13px 18px; border-bottom: 1px solid var(--border); background: var(--surface-2); }
+  .modal-head strong { font-family: var(--mono); font-size: 13px; letter-spacing: .1em; text-transform: uppercase; color: var(--gold); font-weight: 600; }
+  .modal-actions { display: flex; gap: 8px; }
+  .logbody {
+    margin: 0; padding: 16px 18px; overflow: auto; min-height: 200px;
+    background: #050A14; color: #D6E4F0;
+    font: 13px/1.55 var(--mono);
+    white-space: pre-wrap; word-break: break-word;
+  }
+  .logbody::after { content: '█'; color: var(--green); animation: blink 1.1s steps(1) infinite; }
+  @keyframes blink { 50% { opacity: 0; } }
+
+  /* Toast */
+  #toast {
+    position: fixed; left: 50%; bottom: 26px; transform: translateX(-50%) translateY(20px);
+    background: var(--surface-2); color: var(--text); border: 1px solid var(--gold);
+    padding: 11px 18px; border-radius: var(--radius); font-size: 14px;
+    box-shadow: 0 10px 34px rgba(0,0,0,.5); opacity: 0;
+    transition: opacity .2s, transform .2s; pointer-events: none; max-width: 88vw; z-index: 60;
+  }
+  #toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+  #toast.err { border-color: var(--red); color: #ffd7d7; }
+
+  footer { border-top: 1px solid var(--border); margin-top: 46px; padding: 26px 0 56px; color: var(--dim); font-size: 13px; }
+  footer code { background: var(--surface-2); padding: 2px 6px; border-radius: 4px; font-family: var(--mono); font-size: 12px; }
+
+  .empty { color: var(--dim); font-size: 16px; padding: 40px 0; }
+
+  a:focus-visible, button:focus-visible, input:focus-visible {
+    outline: 2px solid var(--focus); outline-offset: 2px;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    * { transition: none !important; animation: none !important; }
+    .logbody::after { animation: none; }
+  }
+</style>
+</head>
+<body>
+  <canvas id="starfield" aria-hidden="true"></canvas>
+
+  <header class="deck">
+    <div class="wrap">
+      <div class="deck-top">
+        <div>
+          <p class="eyebrow">Track Record Assets · Mission Control</p>
+          <h1>Project Hub</h1>
+          <p class="lead">Every project on this machine, live-scanned and launch-ready. New folders appear on their own; nothing here is ever stale.</p>
+        </div>
+        <div class="deck-controls">
+          <button class="ctl-btn" id="muteBtn" aria-pressed="false" title="Toggle sound effects">🔊 Sound</button>
+          <button class="ctl-btn" id="rescanBtn" title="Force a fresh disk scan">↻ Rescan</button>
+        </div>
+      </div>
+      <div class="stats" id="stats">
+        <div class="stat"><b id="statTotal">0</b><span>Cataloged</span></div>
+        <div class="stat"><b id="statLive">0</b><span>Live now</span></div>
+        <div class="stat"><b id="statApps">0</b><span>Apps ready</span></div>
+        <div class="stat" id="statNewTile"><b id="statNew">0</b><span>New discoveries</span></div>
+      </div>
+      <div class="banner" id="missingBanner" hidden>
+        <span>⚠</span><span id="missingText"></span>
+        <button id="missingClose" aria-label="Dismiss">✕</button>
+      </div>
+    </div>
+  </header>
+
+  <div class="controls">
+    <div class="wrap controls-inner">
+      <input id="search" type="search" placeholder="Search the fleet…" aria-label="Search projects" autocomplete="off" />
+      <div class="chips" id="catChips" role="group" aria-label="Filter by sector"></div>
+      <span class="count" id="count" aria-live="polite"></span>
+    </div>
+  </div>
+
+  <main class="wrap" id="main">
+    <p class="empty">Scanning…</p>
+  </main>
+
+  <footer>
+    <div class="wrap">
+      <p>Auto-synced from disk on every load — curate names &amp; commands in <code>project-hub\projects.json</code>, run commands for new folders in <code>.claude\launch.json</code>. Human index: <code>D:\Claude\PROJECTS.md</code> (self-regenerating).</p>
+    </div>
+  </footer>
+
+  <div id="toast" role="status" aria-live="polite"></div>
+
+  <div id="logModal" class="modal" hidden role="dialog" aria-modal="true" aria-label="Telemetry">
+    <div class="modal-box">
+      <div class="modal-head">
+        <strong id="logTitle">Telemetry</strong>
+        <span class="modal-actions">
+          <button class="act stop small" id="logStop">■ Stop</button>
+          <button class="act small" id="logRefresh">↻ Refresh</button>
+          <button class="act small" id="logClose">✕ Close</button>
+        </span>
+      </div>
+      <pre id="logBody" class="logbody">Loading…</pre>
+    </div>
+  </div>
+
+<script>
+(() => {
+  'use strict';
+  const HDR = { 'X-Hub': '1' };
+  const $ = (id) => document.getElementById(id);
+  const main = $('main'), search = $('search'), catChips = $('catChips'), countEl = $('count'), toast = $('toast');
+  const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  let DATA = { categories: [], projects: [], missing: [], hash: null };
+  let portsMap = {};          // port -> live boolean, from /api/status-all
+  let activeCat = null;
+  let query = '';
+  let dismissedMissingKey = null;  // serialized missing-ids at dismissal — a NEW missing project re-shows the banner
+  let lastFlagSig = '';            // decorate-flag signature: re-render when fs state changes even if the hash didn't
+  const busy = new Set();          // project ids with an in-flight launch/build poller — defer re-renders while set
+
+  const esc = (s) => String(s == null ? '' : s).replace(/[&<>"']/g, c =>
+    ({ '&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;', "'":'&#39;' }[c]));
+
+  /* ── Sound (WebAudio, synthesized — zero assets) ─────────────────────────── */
+  const audio = (() => {
+    let ctx = null, master = null;
+    let muted = localStorage.getItem('hub-muted') === '1';
+    function ensure() {
+      if (ctx) return true;
+      try {
+        ctx = new (window.AudioContext || window.webkitAudioContext)();
+        master = ctx.createGain();
+        master.gain.value = muted ? 0 : 1;
+        master.connect(ctx.destination);
+        return true;
+      } catch { return false; }
+    }
+    function tone(type, f0, f1, dur, peak) {
+      if (!ctx || muted) return;
+      const t = ctx.currentTime;
+      const osc = ctx.createOscillator();
+      const g = ctx.createGain();
+      osc.type = type;
+      osc.frequency.setValueAtTime(f0, t);
+      if (f1 !== f0) osc.frequency.exponentialRampToValueAtTime(Math.max(f1, 1), t + dur);
+      g.gain.setValueAtTime(0.0001, t);
+      g.gain.exponentialRampToValueAtTime(peak, t + 0.02);
+      g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+      osc.connect(g); g.connect(master);
+      osc.start(t); osc.stop(t + dur + 0.05);
+    }
+    return {
+      init() { ensure(); },
+      blip()   { tone('square', 880, 660, 0.06, 0.12); },
+      launch() { tone('sawtooth', 220, 880, 0.35, 0.10); },
+      thud()   { tone('sine', 220, 70, 0.2, 0.18); },
+      chime()  { tone('sine', 523, 523, 0.18, 0.10); setTimeout(() => tone('sine', 659, 659, 0.18, 0.10), 120); setTimeout(() => tone('sine', 784, 784, 0.28, 0.12), 260); },
+      get muted() { return muted; },
+      toggle() { muted = !muted; localStorage.setItem('hub-muted', muted ? '1' : '0'); if (master) master.gain.value = muted ? 0 : 1; return muted; },
+    };
+  })();
+  document.addEventListener('pointerdown', () => audio.init(), { once: true });
+
+  const muteBtn = $('muteBtn');
+  function paintMute() { muteBtn.textContent = audio.muted ? '🔇 Muted' : '🔊 Sound'; muteBtn.setAttribute('aria-pressed', String(audio.muted)); }
+  muteBtn.addEventListener('click', () => { audio.toggle(); paintMute(); });
+  paintMute();
+
+  /* ── Starfield ────────────────────────────────────────────────────────────── */
+  (() => {
+    const cv = $('starfield'), cx = cv.getContext('2d');
+    let stars = [];
+    function seed() {
+      cv.width = innerWidth; cv.height = innerHeight;
+      const n = Math.min(140, Math.floor(innerWidth * innerHeight / 14000));
+      stars = Array.from({ length: n }, () => ({
+        x: Math.random() * cv.width, y: Math.random() * cv.height,
+        r: 0.4 + Math.random(), phase: Math.random() * Math.PI * 2,
+        speed: 0.4 + Math.random() * 0.9,
+      }));
+    }
+    function draw(t) {
+      cx.clearRect(0, 0, cv.width, cv.height);
+      for (const s of stars) {
+        const a = reduceMotion ? 0.5 : 0.25 + 0.45 * (0.5 + 0.5 * Math.sin(t / 1000 * s.speed + s.phase));
+        cx.globalAlpha = a;
+        cx.fillStyle = '#C9D6EE';
+        cx.beginPath(); cx.arc(s.x, s.y, s.r, 0, 7); cx.fill();
+      }
+      cx.globalAlpha = 1;
+    }
+    // Twinkle at ~8fps — imperceptibly different from 60fps for stars, far
+    // cheaper, and leaves the renderer idle between frames.
+    let last = 0;
+    function loop(t) {
+      if (!document.hidden && t - last >= 120) { draw(t); last = t; }
+      requestAnimationFrame(loop);
+    }
+    seed(); draw(0);
+    if (!reduceMotion) requestAnimationFrame(loop);
+    let rs; addEventListener('resize', () => { clearTimeout(rs); rs = setTimeout(() => { seed(); draw(0); }, 200); });
+  })();
+
+  /* ── Toast + fetch helpers ───────────────────────────────────────────────── */
+  function showToast(msg, isErr) {
+    toast.textContent = msg;
+    toast.className = isErr ? 'show err' : 'show';
+    clearTimeout(showToast._t);
+    showToast._t = setTimeout(() => { toast.className = ''; }, 2600);
+  }
+
+  async function post(route, payload) {
+    try {
+      const r = await fetch(route, { method: 'POST', headers: { ...HDR, 'Content-Type': 'application/json' }, body: JSON.stringify(payload || {}) });
+      const j = await r.json();
+      showToast(j.message || (j.ok ? 'Done' : 'Failed'), !j.ok);
+      return j;
+    } catch {
+      showToast('Could not reach the hub server.', true);
+      return { ok: false };
+    }
+  }
+
+  /* ── Stats (count-up) ─────────────────────────────────────────────────────── */
+  const statEls = { total: $('statTotal'), live: $('statLive'), apps: $('statApps'), fresh: $('statNew') };
+  const statVals = { total: 0, live: 0, apps: 0, fresh: 0 };
+  function setStat(key, val) {
+    const el = statEls[key], from = statVals[key];
+    statVals[key] = val;
+    // rAF doesn't fire in hidden tabs — paint directly there or the tile sticks at its old value
+    if (reduceMotion || document.hidden || from === val) { el.textContent = val; return; }
+    const t0 = performance.now(), dur = 600;
+    (function tick(t) {
+      const k = Math.min(1, (t - t0) / dur), e = 1 - Math.pow(1 - k, 3);
+      el.textContent = Math.round(from + (val - from) * e);
+      if (k < 1) requestAnimationFrame(tick);
+    })(t0);
+  }
+  function refreshStats() {
+    setStat('total', DATA.projects.length);
+    setStat('apps', DATA.projects.filter(p => p.appExeExists).length);
+    const fresh = DATA.projects.filter(p => p.discovered).length;
+    setStat('fresh', fresh);
+    $('statNewTile').classList.toggle('hot', fresh > 0);
+    setStat('live', DATA.projects.filter(p =>
+      (p.dev && portsMap[p.dev.port]) || (p.prod && portsMap[p.prod.port])).length);
+  }
+
+  /* ── Rendering ────────────────────────────────────────────────────────────── */
+  function typeTag(p) {
+    switch (p.type) {
+      case 'dev-vite': return 'Vite';
+      case 'dev-electron': return 'Electron';
+      case 'dev-node': return 'Node';
+      case 'dev-static-serve': return 'Static · serve';
+      case 'static-archive': return 'HTML archive';
+      case 'code-folder': return 'Code';
+      case 'media-folder': return 'Folder';
+      case 'game-asset': return 'Game assets';
+      default: return p.type;
+    }
+  }
+
+  const RUNNABLE = ['dev-vite','dev-electron','dev-node','dev-static-serve'];
+  const VSCODE_OK = [...RUNNABLE, 'code-folder', 'static-archive'];
+
+  function cardActions(p) {
+    const b = [];
+    const runnable = RUNNABLE.includes(p.type) && p.dev;
+    let primaryUsed = false;
+    const prim = () => (primaryUsed ? '' : ((primaryUsed = true), ' primary'));
+
+    if (p.app) {
+      if (p.appExeExists) b.push(`<button class="act${prim()}" data-act="open-app" data-id="${p.id}">▲ OPEN APP</button>`);
+      else if (p.app.build) b.push(`<button class="act${prim()}" data-act="build-app" data-id="${p.id}">🔨 Build App</button>`);
+      if (p.installerExists) b.push(`<button class="act" data-act="run-installer" data-id="${p.id}" title="Runs the installer (install / update)">⬇ Installer</button>`);
+    }
+    if (p.liveUrl) b.push(`<button class="act${prim()}" data-act="open-url" data-id="${p.id}">↗ Live site</button>`);
+    if (p.prodBuilt) b.push(`<button class="act${prim()}" data-act="serve-prod" data-id="${p.id}" data-port="${p.prod.port}">▲ Preview prod</button>`);
+    if (runnable) {
+      b.push(`<button class="act${prim()}" data-act="start-dev" data-id="${p.id}" data-port="${p.dev.port}">▲ LAUNCH DEV</button>`);
+    }
+    if (VSCODE_OK.includes(p.type)) b.push(`<button class="act" data-act="open-vscode" data-id="${p.id}">VS Code</button>`);
+    b.push(`<button class="act${prim()}" data-act="open-folder" data-id="${p.id}">📁 Folder</button>`);
+    return b.join('');
+  }
+
+  function cardHtml(p) {
+    const tags = [`<span class="tag">${esc(typeTag(p))}</span>`];
+    if (p.dev) tags.push(`<span class="tag port">:${p.dev.port}</span>`);
+    if (p.gitBranch) tags.push(`<span class="tag branch">⎇ ${esc(p.gitBranch)}</span>`);
+    if (p.gitDetached) tags.push('<span class="tag branch detached">⎇ detached</span>');
+    if (p.discovered) tags.push('<span class="tag new">NEW</span>');
+    if (p.needsInstall) tags.push('<span class="tag warn" title="Run npm install before starting">needs install</span>');
+    if (p.app && p.appExeExists) tags.push('<span class="tag ok">app ready</span>');
+    if (p.app && !p.appExeExists) tags.push('<span class="tag warn">app not built</span>');
+    if (p.installerExists) tags.push('<span class="tag live">installer</span>');
+    if (p.liveUrl) tags.push('<span class="tag live">deployed</span>');
+    return `<article class="card" data-id="${p.id}">
+      <span class="pad-light" aria-hidden="true"></span>
+      <h3 class="card-name">${esc(p.name)}</h3>
+      <p class="card-desc">${esc(p.oneLiner || '')}</p>
+      <div class="meta">${tags.join('')}</div>
+      <div class="actions">${cardActions(p)}</div>
+      <div class="runctl"></div>
+    </article>`;
+  }
+
+  function render() {
+    const q = query.trim().toLowerCase();
+    let shown = 0;
+    const parts = [];
+    for (const cat of DATA.categories) {
+      if (activeCat && activeCat !== cat) continue;
+      let list = DATA.projects.filter(p => p.category === cat);
+      if (q) list = list.filter(p => (p.name + ' ' + (p.oneLiner || '') + ' ' + p.category).toLowerCase().includes(q));
+      if (!list.length) continue;
+      shown += list.length;
+      parts.push(`<section class="cat">
+        <div class="cat-head"><h2><span class="sector-word">Sector ·</span> ${esc(cat)}</h2><span class="cat-rule"></span><span class="cat-count">${list.length}</span></div>
+        <div class="grid">${list.map(cardHtml).join('')}</div>
+      </section>`);
+    }
+    main.innerHTML = parts.length ? parts.join('') : '<p class="empty">No projects match.</p>';
+    countEl.textContent = `${shown} / ${DATA.projects.length}`;
+    refreshStatus();
+  }
+
+  function buildChips() {
+    catChips.innerHTML = DATA.categories.map(c =>
+      `<button class="chip-filter" data-cat="${esc(c)}" aria-pressed="${String(c === activeCat)}">${esc(c)}</button>`).join('');
+  }
+
+  const missingKey = () => DATA.missing.map(m => m.id).sort().join('|');
+  function paintMissing() {
+    const banner = $('missingBanner');
+    // Dismissal is keyed to the exact set of missing projects — if a DIFFERENT
+    // project goes missing later, the banner comes back.
+    if (!DATA.missing.length || missingKey() === dismissedMissingKey) { banner.hidden = true; return; }
+    $('missingText').textContent = `Cataloged but missing from disk: ${DATA.missing.map(m => m.name).join(', ')}`;
+    banner.hidden = false;
+  }
+  $('missingClose').addEventListener('click', () => { dismissedMissingKey = missingKey(); $('missingBanner').hidden = true; });
+
+  /* ── Status: one status-all call, per-card chips ─────────────────────────── */
+  const wasLive = new Set();   // ports observed live (for launch-sound edge detection)
+  async function refreshStatus() {
+    try {
+      const r = await fetch('/api/status-all', { headers: HDR });
+      portsMap = (await r.json()).ports || {};
+    } catch { return; }
+    for (const card of document.querySelectorAll('.card[data-id]')) {
+      const p = DATA.projects.find(x => x.id === card.dataset.id);
+      const ctl = card.querySelector('.runctl');
+      if (!p || !ctl) continue;
+      const targets = [];
+      if (p.dev) targets.push({ port: p.dev.port, key: `dev-${p.id}`, stop: 'stop-dev', tag: 'dev' });
+      if (p.prod) targets.push({ port: p.prod.port, key: `prod-${p.id}`, stop: 'stop-prod', tag: 'prod' });
+      const chunks = [];
+      for (const t of targets) {
+        if (!portsMap[t.port]) { wasLive.delete(t.port); continue; }
+        wasLive.add(t.port);
+        chunks.push(`<span class="runwrap">`
+          + `<a class="tag run act small" href="http://localhost:${t.port}" target="_blank" rel="noopener" style="border:none">● ${t.tag} :${t.port} ↗</a>`
+          + `<button class="act stop small" data-act="${t.stop}" data-id="${p.id}" data-port="${t.port}">■ Stop</button>`
+          + `<button class="act small" data-act="logs" data-id="${p.id}" data-logkey="${t.key}">📄 Logs</button>`
+          + `</span>`);
+      }
+      card.classList.toggle('running', chunks.length > 0);
+      const html = chunks.join('');
+      if (ctl.innerHTML !== html) ctl.innerHTML = html;
+    }
+    refreshStats();
+  }
+
+  /* ── Telemetry modal ─────────────────────────────────────────────────────── */
+  const logModal = $('logModal'), logTitle = $('logTitle'), logBody = $('logBody');
+  let logKey = null, logTimer = null;
+
+  async function fetchLog() {
+    if (!logKey) return;
+    try {
+      let txt = await (await fetch(`/api/log?id=${encodeURIComponent(logKey)}&tail=64`, { headers: HDR })).text();
+      txt = txt.replace(/\x1b\][^\x07]*\x07/g, '').replace(/\x1b\[[0-9;?]*[ -\/]*[@-~]/g, '').replace(/[\x00-\x08\x0b\x0c\x0e-\x1f]/g, '');
+      const atBottom = logBody.scrollHeight - logBody.scrollTop - logBody.clientHeight < 48;
+      logBody.textContent = txt;
+      if (atBottom) logBody.scrollTop = logBody.scrollHeight;
+    } catch { logBody.textContent = 'Could not load telemetry.'; }
+  }
+  function openLogs(key) {
+    logKey = key;
+    logTitle.textContent = 'Telemetry · ' + key;
+    logModal.hidden = false;
+    logBody.textContent = 'Loading…';
+    fetchLog();
+    clearInterval(logTimer);
+    logTimer = setInterval(fetchLog, 2500);
+  }
+  function closeLogs() { logModal.hidden = true; clearInterval(logTimer); logTimer = null; logKey = null; }
+
+  $('logClose').addEventListener('click', closeLogs);
+  $('logRefresh').addEventListener('click', fetchLog);
+  $('logStop').addEventListener('click', async () => {
+    if (!logKey) return;
+    const id = logKey.replace(/^(dev|prod|build)-/, '');
+    const route = logKey.startsWith('build-') ? '/stop-build' : logKey.startsWith('prod-') ? '/stop-prod' : '/stop-dev';
+    const r = await post(route, { id });
+    if (r.ok) audio.thud();
+    setTimeout(refreshStatus, 400);
+  });
+  logModal.addEventListener('click', (e) => { if (e.target === logModal) closeLogs(); });
+  document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && !logModal.hidden) closeLogs(); });
+
+  /* ── Data load (hash-gated re-render) ─────────────────────────────────────── */
+  async function loadProjects(force) {
+    let d;
+    try { d = await (await fetch('/api/projects', { headers: HDR })).json(); }
+    catch { if (!DATA.projects.length) main.innerHTML = '<p class="empty">Could not reach the hub server.</p>'; return; }
+    // Detect fs-flag changes (exe built, npm install ran) that the structural
+    // hash deliberately excludes — cards must not diverge from the stats strip.
+    const flagSig = d.projects.map(p => `${p.id}:${+!!p.needsInstall}${+!!p.appExeExists}${+!!p.installerExists}${+!!p.prodBuilt}`).join('|');
+    const changed = d.hash !== DATA.hash || flagSig !== lastFlagSig;
+    DATA = d;
+    lastFlagSig = flagSig;
+    // A category can disappear (e.g. the last Discovered folder gets curated) —
+    // never leave a filter pointing at a sector that no longer exists.
+    if (activeCat && !DATA.categories.includes(activeCat)) activeCat = null;
+    paintMissing();
+    // While a launch/build poller is live, a full re-render would detach its
+    // button/card references — defer; the poller's completion or the next
+    // 30s tick re-renders once `busy` clears.
+    if ((changed || force) && busy.size === 0) { buildChips(); render(); }
+    else refreshStatus();
+  }
+
+  $('rescanBtn').addEventListener('click', async () => {
+    audio.blip();
+    const r = await post('/api/rescan', {});
+    if (r.ok) showToast(`Scan complete — ${r.projects} projects in ${r.scanMs}ms`, false);
+    loadProjects(true);
+  });
+
+  /* ── Actions (delegated) ─────────────────────────────────────────────────── */
+  document.addEventListener('click', async (e) => {
+    const chip = e.target.closest('.chip-filter');
+    if (chip) {
+      activeCat = (activeCat === chip.dataset.cat) ? null : chip.dataset.cat;
+      [...catChips.children].forEach(c => c.setAttribute('aria-pressed', String(c.dataset.cat === activeCat)));
+      render();
+      return;
+    }
+    const btn = e.target.closest('button.act');
+    if (!btn || !btn.dataset.act) return;
+    const id = btn.dataset.id;
+    const act = btn.dataset.act;
+    if (!id && act !== 'logs') return;
+    audio.blip();
+
+    if (act === 'open-folder') return void post('/open-folder', { id });
+    if (act === 'open-vscode') return void post('/open-vscode', { id });
+    if (act === 'open-url') return void post('/open-url', { id });
+    if (act === 'open-app') return void post('/open-app', { id });
+    if (act === 'run-installer') {
+      if (!confirm('Run the installer? This launches the setup program to install or update the app.')) return;
+      return void post('/run-installer', { id });
+    }
+    if (act === 'stop-dev' || act === 'stop-prod') {
+      const r = await post('/' + act, { id });
+      if (r.ok) audio.thud();
+      setTimeout(refreshStatus, 400);
+      return;
+    }
+    if (act === 'logs') { openLogs(btn.dataset.logkey); return; }
+    if (act === 'build-app') {
+      // One poller per project: a re-click (or a re-rendered card) while a
+      // build runs just reopens Telemetry — it never doubles the poller.
+      if (busy.has(id)) { openLogs(`build-${id}`); return; }
+      busy.add(id);
+      btn.disabled = true; btn.textContent = '⏳ Building…';
+      const res = await post('/build-app', { id });
+      const card = btn.closest('.card'); if (card) card.classList.add('building');
+      openLogs(`build-${id}`);
+      const reset = () => { busy.delete(id); btn.disabled = false; btn.textContent = '🔨 Build App'; if (card) card.classList.remove('building'); };
+      if (res && res.ok === false) { reset(); return; }
+      let tries = 0;
+      const btick = async () => {
+        tries++;
+        try {
+          const s = await (await fetch(`/api/build-status?id=${encodeURIComponent(id)}`, { headers: HDR })).json();
+          if (s.building) { /* keep polling */ }
+          else if (s.lastExit === 0) { audio.chime(); showToast(`${id}: build complete`, false); if (card) card.classList.remove('building'); busy.delete(id); await loadProjects(true); return; }
+          else if (s.lastExit != null) { showToast(`${id}: build failed (exit ${s.lastExit}) — see Telemetry`, true); reset(); return; }
+          else if (s.built) { showToast(`${id}: already built`, false); if (card) card.classList.remove('building'); busy.delete(id); await loadProjects(true); return; }
+          else { showToast(`${id}: build ended — see Telemetry`, true); reset(); return; }
+        } catch { /* ignore */ }
+        if (tries < 240) setTimeout(btick, 2500);
+        else reset();
+      };
+      setTimeout(btick, 3000);
+      return;
+    }
+    if (act === 'start-dev' || act === 'serve-prod') {
+      const route = act === 'start-dev' ? '/start-dev' : '/serve-prod';
+      const port = btn.dataset.port;
+      const original = btn.textContent;
+      if (portsMap[port]) { window.open(`http://localhost:${port}`, '_blank', 'noopener'); showToast(`Already running on :${port}`, false); return; }
+      if (busy.has(id)) { showToast('Already starting…', false); return; }
+      busy.add(id);
+      btn.disabled = true; btn.textContent = '⏳ IGNITION…';
+      const res = await post(route, { id });
+      const settle = () => { busy.delete(id); btn.disabled = false; btn.textContent = original; };
+      if (res && res.already) { settle(); refreshStatus(); return; }
+      if (res && res.ok === false) { settle(); return; }
+      const autoOpen = act === 'serve-prod';
+      let tries = 0;
+      const tick = async () => {
+        tries++;
+        try {
+          const r = await fetch(`/api/status?id=${encodeURIComponent(id)}&port=${encodeURIComponent(port)}`, { headers: HDR });
+          const j = await r.json();
+          if (j.running) {
+            settle();
+            audio.launch();
+            refreshStatus();
+            if (autoOpen && res && res.url) window.open(res.url, '_blank', 'noopener');
+            showToast(`Liftoff — live on :${port}`, false);
+            return;
+          }
+        } catch { /* ignore */ }
+        if (tries < 30) setTimeout(tick, 1500);
+        else settle();
+      };
+      setTimeout(tick, 2000);
+      return;
+    }
+  });
+
+  search.addEventListener('input', () => { query = search.value; render(); });
+
+  /* ── Auto-refresh: 30s cadence + window focus (debounced) ─────────────────── */
+  setInterval(() => loadProjects(false), 30000);
+  let focusDebounce;
+  addEventListener('focus', () => { clearTimeout(focusDebounce); focusDebounce = setTimeout(() => loadProjects(false), 400); });
+  document.addEventListener('visibilitychange', () => {
+    if (!document.hidden) { clearTimeout(focusDebounce); focusDebounce = setTimeout(() => loadProjects(false), 400); }
+  });
+
+  loadProjects(true);
+})();
+</script>
+</body>
+</html>

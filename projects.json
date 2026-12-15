@@ -1,0 +1,651 @@
+{
+  "version": 1,
+  "hubPort": 7777,
+  "generated": "curated overrides only — the catalog itself is auto-scanned by discover.js; git status is read live",
+  "categories": [
+    "TRA Web Ecosystem",
+    "Standalone Tools",
+    "Internal Dashboards",
+    "Design Archives",
+    "Media & Content Production",
+    "Game Asset Modules"
+  ],
+  "projects": [
+    {
+      "id": "tra-production",
+      "name": "TRA Production Site",
+      "category": "TRA Web Ecosystem",
+      "type": "dev-static-serve",
+      "path": "D:\\Claude\\tra-production",
+      "oneLiner": "The deployable Track Record Assets website (static HTML, Cloudflare Pages).",
+      "dev": {
+        "runtimeExecutable": "C:\\Program Files\\nodejs\\npx.cmd",
+        "runtimeArgs": [
+          "serve",
+          "tra-production",
+          "-l",
+          "3456"
+        ],
+        "cwd": "D:\\Claude",
+        "port": 3456
+      },
+      "liveUrl": "https://tra-website.pages.dev",
+      "notes": "Static site — 'Start dev server' runs `npx serve` on :3456."
+    },
+    {
+      "id": "tra-leadengine",
+      "name": "Lead Engine",
+      "category": "TRA Web Ecosystem",
+      "type": "dev-electron",
+      "path": "D:\\Claude\\tra-leadengine",
+      "oneLiner": "Lead-generation CRM desktop app (Electron + Vite + Convex). Product: TRA Leads.",
+      "dev": {
+        "runtimeExecutable": "C:\\Program Files\\nodejs\\npx.cmd",
+        "runtimeArgs": [
+          "vite",
+          "--port",
+          "5173"
+        ],
+        "cwd": "D:\\Claude\\tra-leadengine",
+        "port": 5173
+      },
+      "app": {
+        "exe": "D:\\Claude\\tra-leadengine\\release\\win-unpacked\\TRA Leads.exe",
+        "build": {
+          "cmd": "npm run electron:build:win",
+          "cwd": "D:\\Claude\\tra-leadengine"
+        },
+        "makeShortcut": {
+          "name": "TRA Leads"
+        }
+      },
+      "liveUrl": null,
+      "notes": "Electron app. 'Open App' launches the built TRA Leads.exe; 'Build App' rebuilds it."
+    },
+    {
+      "id": "tra-screenpop",
+      "name": "Screen Pop",
+      "category": "TRA Web Ecosystem",
+      "type": "dev-electron",
+      "path": "D:\\Claude\\tra-screenpop",
+      "oneLiner": "Call screen-pop desktop app (Aloware + HubSpot). Electron + Vite.",
+      "dev": {
+        "runtimeExecutable": "C:\\Program Files\\nodejs\\npx.cmd",
+        "runtimeArgs": [
+          "vite",
+          "--port",
+          "5174"
+        ],
+        "cwd": "D:\\Claude\\tra-screenpop",
+        "port": 5174
+      },
+      "app": {
+        "exe": "D:\\Claude\\tra-screenpop\\release\\win-unpacked\\TRA Screen Pop.exe",
+        "build": {
+          "cmd": "npm run electron:build:win",
+          "cwd": "D:\\Claude\\tra-screenpop"
+        },
+        "makeShortcut": {
+          "name": "TRA Screen Pop"
+        }
+      },
+      "liveUrl": null,
+      "notes": "Electron app. 'Open App' launches the built TRA Screen Pop.exe; 'Build App' rebuilds it."
+    },
+    {
+      "id": "tra-trendscout",
+      "name": "TrendScout",
+      "category": "TRA Web Ecosystem",
+      "type": "dev-vite",
+      "path": "D:\\Claude\\tra-trendscout",
+      "oneLiner": "On-demand viral-trend scanner + content studio. Deploys to Netlify.",
+      "dev": {
+        "runtimeExecutable": "C:\\Program Files\\nodejs\\npx.cmd",
+        "runtimeArgs": [
+          "vite",
+          "--port",
+          "5176"
+        ],
+        "cwd": "D:\\Claude\\tra-trendscout\\web",
+        "port": 5176
+      },
+      "prod": {
+        "dir": "D:\\Claude\\tra-trendscout\\web\\dist",
+        "port": 6176
+      },
+      "liveUrl": null,
+      "notes": "Web app — its 'real app' is the deployed site (set liveUrl) or the built dist served via 'Preview production build'."
+    },
+    {
+      "id": "tra-comment-scout",
+      "name": "Comment Scout",
+      "category": "TRA Web Ecosystem",
+      "type": "dev-vite",
+      "path": "D:\\Claude\\tra-comment-scout",
+      "oneLiner": "Investment-intent comment detector across social channels. Deploys to Netlify.",
+      "dev": {
+        "runtimeExecutable": "C:\\Program Files\\nodejs\\npx.cmd",
+        "runtimeArgs": [
+          "vite",
+          "--port",
+          "5178"
+        ],
+        "cwd": "D:\\Claude\\tra-comment-scout\\web",
+        "port": 5178
+      },
+      "prod": {
+        "dir": "D:\\Claude\\tra-comment-scout\\web\\dist",
+        "port": 6178
+      },
+      "liveUrl": null,
+      "notes": "Web app — deployed site (set liveUrl) or built dist via 'Preview production build'."
+    },
+    {
+      "id": "video-analyzer",
+      "name": "Video Analyzer",
+      "category": "TRA Web Ecosystem",
+      "type": "dev-vite",
+      "path": "D:\\Claude\\video-analyzer",
+      "oneLiner": "Video upload â†’ AI transcript/chapters pipeline (Whisper + Gemini). Netlify + Supabase.",
+      "dev": {
+        "runtimeExecutable": "C:\\Program Files\\nodejs\\npx.cmd",
+        "runtimeArgs": [
+          "vite",
+          "--port",
+          "5175"
+        ],
+        "cwd": "D:\\Claude\\video-analyzer\\web",
+        "port": 5175
+      },
+      "prod": {
+        "dir": "D:\\Claude\\video-analyzer\\web\\dist",
+        "port": 6175
+      },
+      "liveUrl": null,
+      "notes": "Web app — deployed site (set liveUrl) or built dist via 'Preview production build'."
+    },
+    {
+      "id": "trading-bot",
+      "name": "Trading Bot",
+      "category": "Standalone Tools",
+      "type": "dev-vite",
+      "path": "D:\\Claude\\trading-bot",
+      "oneLiner": "Algorithmic trading dashboard — Python FastAPI backend + React frontend.",
+      "dev": {
+        "runtimeExecutable": "C:\\Program Files\\nodejs\\npx.cmd",
+        "runtimeArgs": [
+          "vite",
+          "--port",
+          "5180"
+        ],
+        "cwd": "D:\\Claude\\trading-bot\\frontend",
+        "port": 5180
+      },
+      "app": {
+        "exe": "C:\\Users\\you\\AppData\\Local\\Programs\\TraTrading\\TraTrading.exe",
+        "installer": "D:\\Claude\\trading-bot\\dist\\TraTrading-Setup.exe",
+        "shortcut": "C:\\Users\\you\\OneDrive\\Desktop\\TRA Trading.lnk"
+      },
+      "liveUrl": null,
+      "notes": "Installed desktop app (TraTrading.exe). Hub 'Start dev server' runs the React frontend only; backend runs via `make dev`."
+    },
+    {
+      "id": "sharded-graham",
+      "name": "Sharded Graham",
+      "category": "Standalone Tools",
+      "type": "dev-electron",
+      "path": "D:\\Claude\\sharded-graham",
+      "oneLiner": "CSV/contact enrichment + AI sales-dossier desktop app (Electron + Vite).",
+      "dev": {
+        "runtimeExecutable": "C:\\Program Files\\nodejs\\npx.cmd",
+        "runtimeArgs": [
+          "vite",
+          "--port",
+          "5177"
+        ],
+        "cwd": "D:\\Claude\\sharded-graham",
+        "port": 5177
+      },
+      "app": {
+        "exe": "D:\\Claude\\sharded-graham\\release\\win-unpacked\\Sharded Graham.exe",
+        "build": {
+          "cmd": "npm run electron:build",
+          "cwd": "D:\\Claude\\sharded-graham"
+        }
+      },
+      "liveUrl": null,
+      "notes": "Electron app — not built yet. Use 'Build App' to produce the exe, then 'Open App'."
+    },
+    {
+      "id": "scorigami-widget",
+      "name": "Scorigami Widget",
+      "category": "Standalone Tools",
+      "type": "dev-electron",
+      "path": "D:\\Claude\\scorigami-widget",
+      "oneLiner": "Desktop widget pinning the nflscorigami.com live tracker to the Windows desktop (Electron tray app), plus iPhone Lock/Home Screen widgets (Scriptable, iphone/).",
+      "app": {
+        "exe": "C:\\Users\\you\\AppData\\Local\\Programs\\Scorigami Widget\\Scorigami Widget.exe",
+        "installer": "D:\\Claude\\scorigami-widget\\release\\Scorigami-Widget-1.0.0-Setup.exe",
+        "build": {
+          "cmd": "npm run dist",
+          "cwd": "D:\\Claude\\scorigami-widget"
+        }
+      },
+      "liveUrl": "https://nflscorigami.com/",
+      "notes": "Installed per-user tray app (no dev server; plain tsc + electron). 'Open App' launches the installed widget; 'Build App' runs electron-builder; 'Run Installer' updates the install. Dev: npm start / npm run selftest."
+    },
+    {
+      "id": "tra-broll-studio",
+      "name": "B-roll Studio",
+      "category": "Media & Content Production",
+      "type": "dev-electron",
+      "path": "D:\\Claude\\tra-broll-studio",
+      "oneLiner": "Video â†’ AI summary + ranked B-roll clips (Whisper + Gemini). Local Electron app.",
+      "dev": {
+        "runtimeExecutable": "C:\\Program Files\\nodejs\\npx.cmd",
+        "runtimeArgs": [
+          "vite",
+          "--port",
+          "5179"
+        ],
+        "cwd": "D:\\Claude\\tra-broll-studio",
+        "port": 5179
+      },
+      "app": {
+        "exe": "D:\\Claude\\tra-broll-studio\\release\\win-unpacked\\TRA B-roll Studio.exe",
+        "build": {
+          "cmd": "npm run electron:build:win",
+          "cwd": "D:\\Claude\\tra-broll-studio"
+        },
+        "makeShortcut": {
+          "name": "TRA B-roll Studio"
+        }
+      },
+      "liveUrl": null,
+      "notes": "Electron app — not built yet. 'Build App' to produce the exe, then 'Open App'."
+    },
+    {
+      "id": "tra-dashboard",
+      "name": "Website Management Dashboard",
+      "category": "Internal Dashboards",
+      "type": "dev-node",
+      "path": "D:\\Claude\\tra-dashboard",
+      "oneLiner": "Internal content/SEO/deploy/analytics dashboard for the TRA website.",
+      "dev": {
+        "runtimeExecutable": "C:\\Program Files\\nodejs\\node.exe",
+        "runtimeArgs": [
+          "server.js"
+        ],
+        "cwd": "D:\\Claude\\tra-dashboard",
+        "port": 3000
+      },
+      "liveUrl": null,
+      "notes": "Also has its own start-dashboard-hidden.vbs launcher."
+    },
+    {
+      "id": "designs",
+      "name": "Designs Gallery",
+      "category": "Design Archives",
+      "type": "static-archive",
+      "path": "D:\\Claude\\designs",
+      "oneLiner": "Primary design-variant gallery (50+ HTML design iterations).",
+      "liveUrl": null,
+      "notes": "Open the folder, then open any design-*.html in a browser."
+    },
+    {
+      "id": "tra-gallery-75",
+      "name": "Gallery 75",
+      "category": "Design Archives",
+      "type": "static-archive",
+      "path": "D:\\Claude\\tra-gallery-75",
+      "oneLiner": "60 HTML design variants with Netlify config.",
+      "liveUrl": null,
+      "notes": ""
+    },
+    {
+      "id": "tra-feb-designs",
+      "name": "February Designs",
+      "category": "Design Archives",
+      "type": "static-archive",
+      "path": "D:\\Claude\\tra-feb-designs",
+      "oneLiner": "Design iteration set (February batch).",
+      "liveUrl": null,
+      "notes": ""
+    },
+    {
+      "id": "backup-all-60-designs",
+      "name": "Backup: All 60 Designs",
+      "category": "Design Archives",
+      "type": "static-archive",
+      "path": "D:\\Claude\\backup_all_60_designs",
+      "oneLiner": "Backup of the complete 60-design set.",
+      "liveUrl": null,
+      "notes": ""
+    },
+    {
+      "id": "new-designs",
+      "name": "New Designs (WIP)",
+      "category": "Design Archives",
+      "type": "static-archive",
+      "path": "D:\\Claude\\new-designs",
+      "oneLiner": "Work-in-progress design folder.",
+      "liveUrl": null,
+      "notes": ""
+    },
+    {
+      "id": "tundra-designs",
+      "name": "Tundra Ventures — 100 Designs",
+      "category": "Design Archives",
+      "type": "dev-static-serve",
+      "path": "D:\\Claude\\tundra-designs",
+      "oneLiner": "100 multi-page interactive design templates for Tundra Ventures land co. + gallery browser.",
+      "dev": {
+        "runtimeExecutable": "C:\\Program Files\\nodejs\\npx.cmd",
+        "runtimeArgs": [
+          "serve",
+          "tundra-designs",
+          "-l",
+          "5185"
+        ],
+        "cwd": "D:\\Claude",
+        "port": 5185
+      },
+      "liveUrl": null,
+      "notes": "Static — 'Start dev server' runs `npx serve` on :5185. Gallery at index.html; see DEPLOYMENT-GUIDE.md for hand-off."
+    },
+    {
+      "id": "tundra-squarespace",
+      "name": "Tundra Ventures — Squarespace Set (50)",
+      "category": "Design Archives",
+      "type": "dev-static-serve",
+      "path": "D:\\Claude\\tundra-squarespace",
+      "oneLiner": "50 designs as JS-free Code Block fragments for Squarespace + mock-Squarespace gallery.",
+      "dev": {
+        "runtimeExecutable": "C:\\Program Files\\nodejs\\npx.cmd",
+        "runtimeArgs": [
+          "serve",
+          "tundra-squarespace",
+          "-l",
+          "5186"
+        ],
+        "cwd": "D:\\Claude",
+        "port": 5186
+      },
+      "liveUrl": "https://tundra-squarespace-review.netlify.app",
+      "notes": "Static — Start dev server runs npx serve on :5186. Gallery previews every fragment inside a mock Squarespace shell; copy-paste delivery per SQUARESPACE-GUIDE.md."
+    },
+    {
+      "id": "thumbnails",
+      "name": "Thumbnail Generator",
+      "category": "Design Archives",
+      "type": "dev-static-serve",
+      "path": "D:\\Claude\\thumbnails",
+      "oneLiner": "YouTube thumbnail generator preview (served on :5182).",
+      "dev": {
+        "runtimeExecutable": "C:\\Program Files\\nodejs\\npx.cmd",
+        "runtimeArgs": [
+          "serve",
+          "thumbnails",
+          "-l",
+          "5182"
+        ],
+        "cwd": "D:\\Claude",
+        "port": 5182
+      },
+      "liveUrl": null,
+      "notes": "Static — 'Start dev server' runs `npx serve` on :5182."
+    },
+    {
+      "id": "before-and-after-lights",
+      "name": "Before and After Lights",
+      "category": "Media & Content Production",
+      "type": "media-folder",
+      "path": "C:\\Users\\you\\OneDrive\\Desktop\\Before and After Lights",
+      "oneLiner": "Drone footage + audio for before/after lighting comparisons.",
+      "liveUrl": null,
+      "notes": "Open in Explorer."
+    },
+    {
+      "id": "brick-transformation",
+      "name": "Brick Transformation",
+      "category": "Media & Content Production",
+      "type": "media-folder",
+      "path": "C:\\Users\\you\\OneDrive\\Desktop\\Brick Transformation",
+      "oneLiner": "Renovation B-roll + audio for a brick-facade transformation.",
+      "liveUrl": null,
+      "notes": "Open in Explorer."
+    },
+    {
+      "id": "dog-park",
+      "name": "Dog Park",
+      "category": "Media & Content Production",
+      "type": "media-folder",
+      "path": "C:\\Users\\you\\OneDrive\\Desktop\\Dog Park",
+      "oneLiner": "AI photos, renderings, and video assets for a dog-park amenity.",
+      "liveUrl": null,
+      "notes": "Open in Explorer."
+    },
+    {
+      "id": "drone-before-night-lights",
+      "name": "Drone Before Night Lights",
+      "category": "Media & Content Production",
+      "type": "media-folder",
+      "path": "C:\\Users\\you\\OneDrive\\Desktop\\Drone Before Night Lights",
+      "oneLiner": "DJI drone footage collection (pre-lighting).",
+      "liveUrl": null,
+      "notes": "Open in Explorer."
+    },
+    {
+      "id": "gazebo-upgrade",
+      "name": "Gazebo Upgrade",
+      "category": "Media & Content Production",
+      "type": "media-folder",
+      "path": "C:\\Users\\you\\OneDrive\\Desktop\\Gazebo Upgrade",
+      "oneLiner": "AI photos, before/after renderings, and audio for a gazebo upgrade.",
+      "liveUrl": null,
+      "notes": "Open in Explorer."
+    },
+    {
+      "id": "kitchen-ai",
+      "name": "Kitchen AI",
+      "category": "Media & Content Production",
+      "type": "media-folder",
+      "path": "C:\\Users\\you\\OneDrive\\Desktop\\Kitchen AI",
+      "oneLiner": "AI-generated before/after photos for a kitchen renovation.",
+      "liveUrl": null,
+      "notes": "Open in Explorer."
+    },
+    {
+      "id": "pool-area",
+      "name": "Pool Area",
+      "category": "Media & Content Production",
+      "type": "media-folder",
+      "path": "C:\\Users\\you\\OneDrive\\Desktop\\Pool Area",
+      "oneLiner": "Drone footage, before photos, renderings, and narration for a pool area.",
+      "liveUrl": null,
+      "notes": "Open in Explorer."
+    },
+    {
+      "id": "roof-upgrade",
+      "name": "Roof Upgrade",
+      "category": "Media & Content Production",
+      "type": "media-folder",
+      "path": "C:\\Users\\you\\OneDrive\\Desktop\\Roof Upgrade",
+      "oneLiner": "Intro/outro videos + audio for a roof renovation.",
+      "liveUrl": null,
+      "notes": "Open in Explorer."
+    },
+    {
+      "id": "two-bed-tour",
+      "name": "Two Bed Tour",
+      "category": "Media & Content Production",
+      "type": "media-folder",
+      "path": "C:\\Users\\you\\OneDrive\\Desktop\\Two Bed Tour",
+      "oneLiner": "Multi-angle unit tour (vertical + horizontal formats).",
+      "liveUrl": null,
+      "notes": "Open in Explorer."
+    },
+    {
+      "id": "tra-content-library",
+      "name": "TRA Content Library",
+      "category": "Media & Content Production",
+      "type": "media-folder",
+      "path": "C:\\Users\\you\\OneDrive\\Desktop\\TRA",
+      "oneLiner": "Large media library — drone footage, photos, audio narration, PDFs (~100 items).",
+      "liveUrl": null,
+      "notes": "Open in Explorer."
+    },
+    {
+      "id": "images",
+      "name": "Images",
+      "category": "Media & Content Production",
+      "type": "media-folder",
+      "path": "C:\\Users\\you\\OneDrive\\Desktop\\Images",
+      "oneLiner": "Loose project media (video/image files).",
+      "liveUrl": null,
+      "notes": "Open in Explorer."
+    },
+    {
+      "id": "tra-trading-reports",
+      "name": "TRA Trading Reports",
+      "category": "Media & Content Production",
+      "type": "media-folder",
+      "path": "C:\\Users\\you\\OneDrive\\Desktop\\TRA Trading Reports",
+      "oneLiner": "Output folder for Trading Bot baseline/monthly reports.",
+      "liveUrl": null,
+      "notes": "Open in Explorer. Related to the Trading Bot project."
+    },
+    {
+      "id": "rot-content",
+      "name": "ROT-Content",
+      "category": "Game Asset Modules",
+      "type": "game-asset",
+      "path": "C:\\Users\\you\\OneDrive\\Desktop\\ROT-Content",
+      "oneLiner": "Game-engine asset package — shaders, prefabs, module data.",
+      "liveUrl": null,
+      "notes": "Open in Explorer."
+    },
+    {
+      "id": "rot-core",
+      "name": "ROT-Core",
+      "category": "Game Asset Modules",
+      "type": "game-asset",
+      "path": "C:\\Users\\you\\OneDrive\\Desktop\\ROT-Core",
+      "oneLiner": "Game-engine core module — GUI, bin, module data.",
+      "liveUrl": null,
+      "notes": "Open in Explorer."
+    },
+    {
+      "id": "rot-dragon",
+      "name": "ROT-Dragon",
+      "category": "Game Asset Modules",
+      "type": "game-asset",
+      "path": "C:\\Users\\you\\OneDrive\\Desktop\\ROT-Dragon",
+      "oneLiner": "Dragon-themed assets — prefabs, scene objects, nav meshes.",
+      "liveUrl": null,
+      "notes": "Open in Explorer."
+    },
+    {
+      "id": "rot-map",
+      "name": "ROT-Map",
+      "category": "Game Asset Modules",
+      "type": "game-asset",
+      "path": "C:\\Users\\you\\OneDrive\\Desktop\\ROT-Map",
+      "oneLiner": "Map assets — code, prefabs, scene objects.",
+      "liveUrl": null,
+      "notes": "Open in Explorer."
+    },
+    {
+      "id": "movie-club",
+      "name": "Movie Club",
+      "category": "Standalone Tools",
+      "type": "dev-vite",
+      "path": "D:\\Claude\\movie-club",
+      "oneLiner": "Public-link, self-signup movie club site: films, screenings, votes, ratings. Netlify Functions + Blobs.",
+      "dev": {
+        "runtimeExecutable": "C:\\Program Files\\nodejs\\npx.cmd",
+        "runtimeArgs": [
+          "vite",
+          "--port",
+          "5190",
+          "--strictPort"
+        ],
+        "cwd": "D:\\Claude\\movie-club",
+        "port": 5190
+      },
+      "prod": {
+        "dir": "D:\\Claude\\movie-club\\dist",
+        "port": 6190
+      },
+      "liveUrl": null,
+      "notes": "Web app - dev server mounts the real Netlify function handlers over an in-memory store. See movie-club/CLAUDE.md and PROGRESS.md. Deploys to its own free Netlify team."
+    },
+    {
+      "id": "ssundee-idea-lab",
+      "name": "Idea Lab",
+      "category": "Media & Content Production",
+      "type": "dev-vite",
+      "path": "D:\\Claude\\ssundee-idea-lab",
+      "oneLiner": "Trend radar and idea workbench for SSundee and All Out.",
+      "dev": {
+        "runtimeExecutable": "C:\\Program Files\\nodejs\\npm.cmd",
+        "runtimeArgs": [
+          "run",
+          "dev"
+        ],
+        "cwd": "D:\\Claude\\ssundee-idea-lab",
+        "port": 5192
+      },
+      "liveUrl": null,
+      "notes": "Web app - 'Start dev server' runs the front end on :5192 and its API on :5193 together. Keys go in the project's .env file. See README.md and RUNBOOK.md."
+    },
+    {
+      "id": "idea-lab-site",
+      "name": "Idea Lab site",
+      "category": "Media & Content Production",
+      "type": "dev-node",
+      "path": "D:\\Claude\\idea-lab-site",
+      "oneLiner": "Weekly SSundee idea sets, live at the-idealab.netlify.app.",
+      "dev": {
+        "runtimeExecutable": "C:\\Program Files\\nodejs\\npm.cmd",
+        "runtimeArgs": [
+          "run",
+          "dev"
+        ],
+        "cwd": "D:\\Claude\\idea-lab-site",
+        "port": 5195
+      },
+      "liveUrl": "https://the-idealab.netlify.app",
+      "notes": "Static site, no AI calls. Read WEEKLY.md and README.md first. Publish only through npm run deploy."
+    },
+    {
+      "id": "outlier-trends",
+      "name": "Outlier Trends",
+      "category": "Media & Content Production",
+      "type": "dev-node",
+      "path": "D:\\Claude\\outlier-trends",
+      "oneLiner": "ViewStats Outliers videos grouped by concept.",
+      "dev": {
+        "runtimeExecutable": "C:\\Program Files\\nodejs\\node.exe",
+        "runtimeArgs": [
+          "server.mjs"
+        ],
+        "cwd": "D:\\Claude\\outlier-trends",
+        "port": 5194
+      },
+      "liveUrl": null,
+      "notes": "Collection runs only in the signed-in browser pane, paced. See README.md and COLLECT.md."
+    },
+    {
+      "id": "allout-shorts",
+      "name": "All Out Shorts",
+      "category": "Media & Content Production",
+      "type": "media-folder",
+      "path": "D:\\Claude\\allout-shorts",
+      "oneLiner": "Idea plus gameplay to a narrated 1080x1920 All Out Short.",
+      "liveUrl": null,
+      "notes": "Review page :5196, gallery :5197 (launch.json). See CLAUDE.md and PROGRESS.md."
+    }
+  ],
+  "ignore": []
+}
